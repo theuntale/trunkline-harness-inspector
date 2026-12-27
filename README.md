@@ -1,6 +1,6 @@
 # trunkline-harness-inspector
 
-**Audit and review the harness around your AI coding agents.** A Claude Code skill that reads a repository's `CLAUDE.md` / `AGENTS.md`, skills, subagents, hooks, permissions, CI and cost rules, and returns a scored report: every finding has evidence (a file and line, a command, a CI run), a fix cost, and advice sized to your team. A solo developer is not told to build an enterprise setup.
+**Audit the harness around your AI coding agents.** A Claude Code skill that reads a repository's `CLAUDE.md` / `AGENTS.md`, skills, subagents, hooks, permissions, CI and cost rules, and returns a scored report: every finding has evidence (a file and line, a command, a CI run), a fix cost, and advice sized to your team. A solo developer is not told to build an enterprise setup.
 
 **This repository contains no code and nothing to run.** It is one skill written as plain Markdown, plus two small JSON manifests that only list files so the plugin can be installed. The skill makes your agent read, count and report; it changes nothing in the repository it reviews. The only commands it uses are read-only ones (`git log`, `grep`, `wc`, `gh api` GET calls), and they are written out in the skill so you can read them before you let anything run.
 
@@ -8,10 +8,10 @@
 
 ## Why another harness check
 
-Tools that score a harness by checking that files exist are useful and quick. They cannot tell a harness that works from one that only looks complete. This skill adds what happened in the repo:
+Tools that score a harness by checking that files exist are quick and useful, but they cannot tell a working harness from one that only looks complete. This skill adds what happened in the repo:
 
 - Is main green? A rate from real CI runs, not a badge.
-- Does the rule hold? "Never push without the gate" in `CLAUDE.md` is a wish until a hook, a test or a CI step checks it. The skill finds written rules that nothing enforces, and hooks that fail open.
+- Does the rule hold? "Never push without the gate" in `CLAUDE.md` is a wish until a hook, a test or a CI step checks it. The skill looks for written rules that nothing enforces, and for hooks that fail open.
 - Does the control run where agents run? A deny rule in settings does not help a session that does not load settings.
 - What did it cost? Fix and revert share, time to green after a red main, a cost line per task.
 - Is the advice sized right? Three tiers (solo, small team, org); the report lists what you do **not** need.
@@ -37,7 +37,7 @@ Then, in the repository you want reviewed, ask: *"Review my agent harness."* Rea
 4. **Check the report before you share it.** It quotes file names, lines and CI run ids from your repository. If the repository is private, treat the report as private.
 5. **Remove it** when you are done: `/plugin uninstall harness-inspector@trunkline-harness-inspector` and `/plugin marketplace remove trunkline-harness-inspector`, or delete the skill folder you copied. It leaves no files, settings or hooks behind.
 
-If the review runs somewhere your work agent is not allowed to read the repository, do not use it there. This is a prompt, not a service: whatever it reads goes to the model you run it with.
+If the review runs somewhere your work agent is not allowed to read the repository, do not use it there. The skill is a prompt that runs in your own agent, so whatever it reads goes to the model you run it with.
 
 ## What the report looks like
 

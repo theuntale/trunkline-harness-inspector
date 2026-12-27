@@ -18,7 +18,7 @@ The harness is everything around the model that decides how well agents work in 
 4. **Every finding carries a fix cost**: S (under an hour, one file), M (a day), L (more). Without it the owner cannot choose.
 5. **Facts about the tool change.** Anything about Claude Code behaviour (limits, hook codes, what loads where) must match the current official docs; lines marked `Checked: YYYY-MM` in the references are only as fresh as that month. Re-check the ones a finding depends on, and say so when you could not.
 6. **Read-only.** Allowed: `git log|show|grep|ls-files`, `wc`, `grep`, reading files, `gh api` GET calls, reading the last CI result. Not allowed: the project's check or fix scripts, installers, anything that writes, pushes or opens a PR. If a number needs a run, take the number from the last CI run instead.
-7. **Do not review yourself into the project.** Findings are reported, not fixed; the owner picks.
+7. **Report, do not fix.** The owner picks which findings to act on.
 
 ## Steps
 
