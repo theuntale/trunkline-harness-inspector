@@ -1,0 +1,10 @@
+cff-version: 1.2.0
+message: "If you use this skill, please cite it as below."
+title: "trunkline-harness-inspector"
+abstract: "A read-only skill that reviews the harness around AI coding agents. Docs only, no scripts."
+authors:
+  - family-names: "Zhloba"
+    given-names: "Anatolii"
+    alias: "TheUntale"
+repository-code: "https://github.com/theuntale/trunkline-harness-inspector"
+license: Apache-2.0

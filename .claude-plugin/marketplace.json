@@ -1,0 +1,14 @@
+{
+  "name": "trunkline-harness-inspector",
+  "owner": {
+    "name": "TheUntale"
+  },
+  "description": "Read-only review of the harness around AI coding agents. Docs only, no scripts.",
+  "plugins": [
+    {
+      "name": "harness-inspector",
+      "source": "./plugins/harness-inspector",
+      "description": "Scored, evidence-based review of CLAUDE.md, skills, subagents, hooks, permissions, CI and cost, sized to the team"
+    }
+  ]
+}
