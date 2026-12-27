@@ -34,7 +34,7 @@ Rules: findings are numbered `H1..`; severity P0-P3 as in the skill; no praise p
 Example finding (invented repo):
 
 ### H2 [P1, cost S] "Tests may not be skipped" is prose only
-Evidence: `CLAUDE.md:31` states it; `grep -rn "skip" .github/workflows` and `.claude/settings.json` show no check; `git log -S"pytest.mark.skip" --oneline` finds 4 commits adding skips.
+Evidence: `CLAUDE.md:31` states it; `grep -rn "skip" .github/workflows tests` and `.claude/settings.json` show no check; `git log -S"pytest.mark.skip" --oneline` finds 4 commits adding skips.
 Why it matters: agents get a red test green by skipping it and nothing notices.
 Already covered? No hook, no CI step, the gate does not count skips.
 Fix: make the gate fail when the number of skipped tests rises above a recorded baseline.

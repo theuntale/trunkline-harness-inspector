@@ -1,5 +1,6 @@
 {
   "name": "harness-inspector",
+  "version": "1.0.0",
   "description": "Read-only review of the harness around AI coding agents: scored report with evidence, fix cost and advice sized to the team",
   "author": { "name": "TheUntale" },
   "license": "Apache-2.0"

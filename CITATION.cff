@@ -1,6 +1,8 @@
 cff-version: 1.2.0
 message: "If you use this skill, please cite it as below."
 title: "trunkline-harness-inspector"
+version: 1.0.0
+date-released: 2026-12-27
 abstract: "A read-only skill that reviews the harness around AI coding agents. Docs only, no scripts."
 authors:
   - family-names: "Zhloba"
