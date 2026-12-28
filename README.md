@@ -73,6 +73,7 @@ Instructions, skills, subagents, hooks and enforcement, gate and CI, permissions
 | [`SKILL.md`](plugins/harness-inspector/skills/harness-reviewer/SKILL.md) | the skill: rules of the review, six steps, gotchas |
 | [`references/checks.md`](plugins/harness-inspector/skills/harness-reviewer/references/checks.md) | tiers, read-only inventory commands, the ten areas |
 | [`references/report.md`](plugins/harness-inspector/skills/harness-reviewer/references/report.md) | report shape and an example finding |
+| [`references/contradictions.md`](plugins/harness-inspector/skills/harness-reviewer/references/contradictions.md) | how to find contradictions between instruction files, skills and rules, and how to report them |
 | [`docs/articles/`](docs/articles/auditing-your-own-agent-harness.md) | article: what the review found in the author's own setup |
 | [`CHANGELOG.md`](CHANGELOG.md) | changes by version |
 
