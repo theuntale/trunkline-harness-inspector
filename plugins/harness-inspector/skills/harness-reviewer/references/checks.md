@@ -67,7 +67,7 @@ Score 0 absent, 1 written down but nothing enforces it, 2 enforced on the main p
 
 **9 Cost.** Good: a cheap model by default and the expensive one by exception; always-loaded text kept small (instructions, hooks output, MCP tool schemas); big reads delegated; long sessions handed off in a file. Look: model settings, frontmatter `model`, size of always-loaded files, any rule about handoff and whether a hook or counter backs it.
 
-**10 Recovery.** Good: a known way back for a bad agent push (revert rule, tags, branch protection or a lock on red main); no force-push; handoff and state kept in files, not chat; secrets rotated path known; local worktrees and branches cleaned. Look: git log for reverts and `Fixes` trailers, branch counts, branch protection and ruleset rules (Inventory), a handoff file convention.
+**10 Recovery.** Good: a known way back for a bad agent push (revert rule, tags, branch protection or a lock on red main); no force-push; handoff and state kept in files, not chat; secrets rotated path known; local worktrees and branches cleaned; an obstacle met a second time (failure, limit, broken check) gets its cause fixed or its own task, not the same workaround again. Look: git log for reverts and `Fixes` trailers, branch counts, branch protection and ruleset rules (Inventory), a handoff file convention.
 
 ## Terms
 - harness: everything around the model that steers an agent (instructions, skills, hooks, permissions, CI).

@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Recovery area: check that an obstacle met twice is fixed at its cause, not worked around again.
+
 ## 1.0.1 (2026-12-28)
 
 - Scoring: "enforced" and "measured" are defined, and the examples follow the definition.
