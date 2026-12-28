@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- New reference: how to find contradictions between instruction files, skills and rules, and how to report them.
 - Recovery area: check that an obstacle met twice is fixed at its cause, not worked around again.
 
 ## 1.0.1 (2026-12-28)
