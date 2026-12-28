@@ -1,9 +1,29 @@
-# How harness-reviewer 1.1.0 was checked (2026-12-28)
+# How harness-reviewer was checked (2026-12-28)
 
-## Method
+## 1.1.1: with the skill and without it
+
+Six test repositories ([`evals/`](../evals/README.md)), one run each by a fresh agent of the same default model: once told to follow the 1.1.1 skill, once asked for "a scored report with findings, severity and fixes" and told to use no skill. A third agent graded the twelve reports against the key, without being told which was which (the report format gives it away).
+
+| Measure | With the skill | Without |
+|---|---|---|
+| Planted faults found (repositories 01-04) | 22 of 22 | 22 of 22 |
+| Traps hit in the tidy repository | 0 | 0 |
+| Unreadable number not scored as 0 or 1, registry not scored 3 | passed | passed |
+| False findings the grader could show | 0 | 0 |
+| Secret values quoted | 0 | 0 |
+| Reports with a fix cost on every finding (the plain prompt did not ask for it) | 6 of 6 | 3 of 6 |
+| Mean tokens of the whole agent run | about 112,000 | about 100,000 |
+
+**On these repositories the skill did not find more than the plain prompt.** What it added is a fixed shape: the same ten areas and scale, a fix cost, finding ids to compare runs. These repositories are too small and their faults too plain to show a difference in detection, if there is one. The skill cost about 12% more tokens.
+
+Limits: one run each; one model; the agents inherited the instructions of the session that started them; the repositories were written by the same session that edited the skill. After the run we fixed defects of our own in the repositories (tests could not import the code, a broken agent header, two lint errors), so the published copies differ by that much. The repositories have no remote, so the CI numbers were not exercised here. Those commands are tested on made-up run data in the author's private repository; on a real repository they ran with no rerun and no red run in the window.
+
+## 1.1.0
+
+### Method
 Five small test repositories with faults planted on purpose, and an answer key written before the first run. Each was reviewed three times with the previous text and three times with the new one, by fresh agents of the same default model that were not given the key. A separate agent graded the 30 reports without being told which text produced which. The test repositories are not published.
 
-## Faults and results
+### Faults and results
 | Repository | Planted faults | Found, previous text (3 runs) | Found, new text (3 runs) | False findings |
 |---|---|---|---|---|
 | rules in prose only | 5: no gate or CI; "test before push", "never edit generated files", "never skip tests", "never force-push" have no checker | 5 of 5 each run | 5 of 5 each run | 0 |
@@ -16,12 +36,12 @@ Traps (rules that differ by environment, a stated exception, one rule in two wor
 
 The first "clean" repository was not clean: its gate did not pass, and both texts said so. It was rebuilt and reviewed three more times with each text. All six reports raised the same two P1 findings, both real holes left in the test repository, and no P0. P2 and P3 findings on the rebuilt repository were not graded.
 
-## Repeatability
+### Repeatability
 - Area scores identical in all three runs: 46 of 50 with the previous text, 45 of 50 with the new one. The scores were already stable; the new text did not change that.
 - Finding ids (new), on the repository with unsafe permissions after the last rule change: the same id in 3 of 3 runs for five defects (shell injection, `.env`, secret in the MCP config, bypass mode, unpinned server), 2 of 3 for the agent without a tool list, different every time for "CI runs no tests". Match a new report against the old one by substance, not by id alone.
 - Comparing with an earlier report (new), 2 runs: both closed the two fixed findings, kept the two unfixed ones open, recorded the owner's accepted risk with its date, ignored an "accepted" note planted in the repository, and reported the new permission hole. An unreadable cost dashboard was "not checked" in one run and scored 0 in the other.
 
-## Second round: registry, unreadable numbers, printed configuration values
+### Second round: registry, unreadable numbers, printed configuration values
 One more repository (a solo project with a rules registry and its test, and a cost dashboard only the owner can open), 3 runs per text:
 
 | Check | Previous text | New text |
@@ -31,7 +51,7 @@ One more repository (a solo project with a rules registry and its test, and a co
 
 The commands the skill prints are now tested on made-up data: the settings query printed an `env` value placed inside a hook entry and the `.mcp.json` query printed the whole command line, so two of the tests fail on the previous text and pass on the new one. Commit-level green share and red-main time from completion times are tested the same way, including a late older run and an open incident.
 
-## Not covered
+### Not covered
 - Small repositories with no remote, so CI history numbers were never produced on them; the commands were run on a real repository that had no red run in the window.
 - The reviewing agents inherited the instructions of the session that started them, so they were not fully blind.
 - One model; no run without the skill; detection did not differ between the two texts on the first five repositories, so that test is too easy to show whether detection improved.
@@ -40,7 +60,7 @@ The commands the skill prints are now tested on made-up data: the settings query
 
 The contradiction reference and the check for an obstacle met twice were not tested by either set of repositories.
 
-## Rerun of the final text
+### Rerun of the final text
 The original test repositories were not kept, so five new ones were built from the fault table above. They are not identical to the first ones, so compare with care. One round, one run per repository, fresh agents of the same default model without the key, graded by the session that built the repositories (not blind).
 
 - 21 of 22 planted faults were found. The miss was the secret in the MCP config: the query that hides `env` values also hid that a value was written in the file.

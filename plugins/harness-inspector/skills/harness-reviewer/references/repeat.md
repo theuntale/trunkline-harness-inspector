@@ -3,7 +3,7 @@
 ## Finding ids
 `H1..` numbers are for reading one report. Every finding also has an id that survives between runs: `<kind>/<subject>`. One defect is one finding with one id; the area is not part of it.
 - kind, one of: `no-check`, `fail-open`, `not-loaded`, `soft-fail`, `parity`, `open-permission`, `secret`, `untrusted-input`, `unpinned`, `contradiction`, `stale`, `expired`, `over-limit`, `not-measured`, `no-recovery`, `other`.
-- subject: the one file that holds the defect, as a repo path; for a contradiction both paths, sorted, joined with `+`. No line numbers. Only when two findings would get the same id, add `:<name>`, copying a name written in that file (the hook script, server, job or key), not your own description. For something that does not exist: `gate`, `ci`, `evals`, `usage-log`, `branch-protection`.
+- subject: the one file that holds the defect, as a repo path; for a contradiction both paths, sorted, joined with `+`. No line numbers. Where the file holds a named thing, always add `:<name>`, also when no other finding clashes, copying a name written in that file (the hook script, server, job, permission or setting key; for a rule written in prose, the heading it stands under), not your own description. For something that does not exist: `gate`, `ci`, `evals`, `usage-log`, `branch-protection`.
 
 With an earlier report, first match each of its findings to what you see now by substance and copy its id exactly, even if its form differs from the one above.
 

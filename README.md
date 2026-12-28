@@ -41,6 +41,8 @@ If the review runs somewhere your work agent is not allowed to read the reposito
 
 ## What the report looks like
 
+Shortened and invented. A complete report on one of the test repositories: [`docs/example-report.md`](docs/example-report.md).
+
 ```
 # Harness review: example-app @ 3f9c2e1, 2026-12-27
 Tier: solo. Agents run: local terminal and cloud sessions.
@@ -49,10 +51,11 @@ Verdict: instructions are short and the gate is real; two rules are believed enf
 | Area            | 0-3 | Evidence |
 | 1 Instructions  | 2   | 61 lines, consistent; no size check or recorded number |
 | 4 Hooks         | 1   | "never skip tests" is prose; no hook or CI step checks it |
-| 5 Gate and CI   | 2   | gate equals CI; main green 58 of 60 commits (window: 9 days) |
+| 5 Gate and CI   | 2   | gate equals CI; green 58 of 60 observed pushes (window: 9 days) |
 | 6 Permissions   | 1   | deny rules exist, but cloud threads in a project do not load them |
 ...
 ### H2 [P1, cost S] "Tests may not be skipped" is prose only
+Id: no-check/CLAUDE.md:Testing
 Evidence: CLAUDE.md:31; no match in .github/workflows or .claude/settings.json;
           4 commits added skip markers in the last 30 days
 Fix: make the gate fail when the skipped-test count rises above a recorded baseline
@@ -77,6 +80,8 @@ Instructions, skills, subagents, hooks and enforcement, gate and CI, permissions
 | [`docs/articles/`](docs/articles/auditing-your-own-agent-harness.md) | article: what the review found in the author's own setup |
 | [`references/repeat.md`](plugins/harness-inspector/skills/harness-reviewer/references/repeat.md) | comparing with an earlier report: ids, statuses, accepted risks |
 | [`docs/evaluation.md`](docs/evaluation.md) | how the skill was checked: planted faults, results, limits |
+| [`docs/example-report.md`](docs/example-report.md) | one complete report |
+| [`evals/`](evals/README.md) | test repositories with planted faults and the answer key, plain text |
 | [`CHANGELOG.md`](CHANGELOG.md) | changes by version |
 
 Terms: *harness* is everything around the model that steers an agent (instructions, hooks, permissions, CI); *gate* is the one local command that must pass before a push; *main* is the repository's default branch; *green/red* means CI passes/fails. Fuller glossary: `references/checks.md`.

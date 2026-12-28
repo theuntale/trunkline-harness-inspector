@@ -1,5 +1,19 @@
 # Changelog
 
+## 1.1.1 (2026-12-28)
+
+- Green share: a commit with an unfinished run is pending, not green; one with only cancelled runs, or success plus cancelled, is unknown. Both are printed beside the share, not inside it. The number is now called the green share of observed pushes, and a commit that may be cut off by the page limit is left out.
+- First-attempt green needs attempt 1 of every workflow of the commit. Before, a commit with another failed workflow could be counted.
+- Red main: the earlier attempts of rerun runs are read and counted. Without them the report says "lower bound" and never "no red run in window".
+- A literal value under a credential-like name is a "possible hardcoded credential, validity not verified", not a committed secret and not P0 without other proof. Empty values and placeholders are listed apart.
+- Content searches leave out `.env*`, key files, settings and `.mcp.json` (the search for dated exemptions read them before).
+- The settings query prints the default model, sandbox and MCP allow keys; the `.mcp.json` query says whether a package is pinned to a version, without its arguments.
+- Scoring: a required part that is absent caps the area at 1; one that cannot be read does not, and the score says `partial:`. Which numbers are limits and which are targets is written down.
+- Finding ids carry a name whenever the file holds a named thing.
+- Large repositories: what to read first, a cap of 30 files and a coverage line.
+- Published: test repositories with an answer key (`evals/`) and one complete report (`docs/example-report.md`).
+- How this version was checked: [`docs/evaluation.md`](docs/evaluation.md).
+
 ## 1.1.0 (2026-12-28)
 
 - Scores: `not checked` and `not applicable` beside 0-3, each with a reason; missing access is never a 0.
