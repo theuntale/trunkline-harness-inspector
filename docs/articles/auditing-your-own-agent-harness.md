@@ -18,9 +18,9 @@ So the first rule of the skill is: look at what actually happened. Before scorin
 
 Seven findings, none acted on at the time of writing. Four of them taught me something:
 
-- **An exemption that expires today.** One CI rule was waived "until 2026-12-27" while a pin (a fixed version number for a dependency) was pending. Nothing reminded me. A dated exemption becomes a finding on the day it expires, and the skill now lists all of them.
+- **An exemption that expires today.** One CI rule was waived "until 2026-12-27" while a pin (a fixed version number for a dependency) was pending. Nothing reminded me. A dated exemption becomes a finding on the day it expires, and the skill now lists every date that follows "until" or "expires".
 - **A hook that fails open.** The pre-push hook runs a Python script. In Claude Code, exit code 2 (or an explicit deny) blocks the action. A command hook that fails in any other way lets the action go ahead, unless `onFailure` is set to `block`. If neither `python3` nor `python` starts, the shell returns 127 and the push goes through. I had counted the hook as protection without reading its command.
-- **Deny rules in a place that does not load them.** My settings file forbids force-pushes (overwriting shared history) and reading secret files. The official settings page says that in a cloud thread that spans several repositories in a project, none of a repository's permission rules, hooks or environment settings apply. The protection I actually rely on there is a CI job that opens an alert after a forced push. Branch protection (a GitHub setting that blocks risky pushes) is not available on my plan; the API answers 403. This is a known gap with a substitute, but the substitute acts after the fact. The report now says that instead of listing the deny rule as protection.
+- **Deny rules in a place that does not load them.** My settings file forbids force-pushes (overwriting shared history) and reading secret files. The official settings page says that in a cloud thread of a project, none of a repository's permission rules, hooks or environment settings apply. The protection I actually rely on there is a CI job that opens an alert after a forced push. Branch protection (a GitHub setting that blocks risky pushes) is not available on my plan; the API answers 403. This is a known gap with a substitute, but the substitute acts after the fact. The report now says that instead of listing the deny rule as protection.
 - **Roles without evidence.** One repository has five role subagents (helper agents with set jobs) with write and shell tools. I found no usage data, so the report says "not checked", not "unused".
 
 ## 3. Size the advice to the team
@@ -38,7 +38,7 @@ The review leans on facts about Claude Code: the size at which instruction files
 ## What did not work
 
 - The first version had no answer for a refused API call. Branch protection returned 403 (a plan limit), and "missing" and "not checkable" are different findings. The skill now says "not checked" and looks for a substitute.
-- The first inventory command counted `skipped` CI runs together with the rest. Those are runs skipped by path filters, not results. The skill now filters on push events and says so.
+- The first inventory command counted `skipped` CI runs together with the rest. Those are runs skipped by path filters, not results. The skill now computes the green share from successes and failures only, and says so.
 - The first version did not ask for dated exemptions or for the hook command at all. Both came from running it on real repositories, not from planning it.
 
 If you run agents on real repositories and want to compare reports, you can find me on [LinkedIn](https://www.linkedin.com/in/theuntale).
@@ -49,7 +49,7 @@ If you run agents on real repositories and want to compare reports, you can find
 
 | Claim | Value | Source |
 |---|---|---|
-| Main push runs, repo A / repo B | 12 success, 0 failed / 22 success, 0 failed (skipped runs excluded) | `gh api repos/<owner>/<repo>/actions/runs?branch=main&per_page=100`, 27 Dec 2026; only the latest runs |
+| Main push runs, repo A / repo B | 12 success, 0 failed / 22 success, 0 failed (skipped runs excluded) | `gh api 'repos/<owner>/<repo>/actions/runs?branch=main&per_page=100'`, 27 Dec 2026; only the latest runs |
 | Findings in the trial | 7, five of cost S | the trial report of 27 Dec 2026 |
 | Instruction file sizes | 49 and 96 lines | `wc -l CLAUDE.md` |
 | Longest skill description | 482 and 404 characters (listing cut: 1,536) | `grep` of SKILL.md; limit from the official skills page, Checked 2026-12 |

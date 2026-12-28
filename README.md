@@ -2,7 +2,7 @@
 
 **Audit the harness around your AI coding agents.** A Claude Code skill that reads a repository's `CLAUDE.md` / `AGENTS.md`, skills, subagents, hooks, permissions, CI and cost rules, and returns a scored report: every finding has evidence (a file and line, a command, a CI run), a fix cost, and advice sized to your team. A solo developer is not told to build an enterprise setup.
 
-**This repository contains no code and nothing to run.** It is one skill written as plain Markdown, plus two small JSON manifests that only list files so the plugin can be installed. The skill tells your agent to read, count and report, and not to change the repository it reviews. That is an instruction to the agent, not something this repository can enforce, so read the commands first. They are all read-only (`git log`, `grep`, `wc`, `find`, `jq`, `gh api` GET calls and a few text tools), and the full list is written out in the skill.
+**This repository contains no code and nothing to run.** It is one skill written as plain Markdown, plus two small JSON manifests that only list files so the plugin can be installed. The skill tells your agent to read, count and report, and not to change the repository it reviews. That is an instruction to the agent, not something this repository can enforce, so read the commands first. They are meant to be read-only (`git log`, `grep`, `wc`, `find`, `jq`, `gh api` GET calls and a few text tools); the full list, with the flags that are banned, is written out in the skill.
 
 > Created by [Anatolii Zhloba](https://github.com/theuntale) ([LinkedIn](https://www.linkedin.com/in/theuntale)). Personal project, best effort, Apache-2.0. Not affiliated with any employer.
 
@@ -33,11 +33,11 @@ Names: the repository and the plugin are `trunkline-harness-inspector` / `harnes
 
 1. **Read the skill first.** `SKILL.md` and `references/checks.md` are short. `SKILL.md` lists every program the review may run, and `checks.md` shows each command. Needs on your machine: `git`, `jq`, and `gh` signed in to GitHub only if you want real CI numbers.
 2. **Install it for yourself, not into the repository.** Put the folder in your user skills folder (`~/.claude/skills/`), or install the plugin at user scope. Then nothing is added to the work repository and nothing can end up in a commit.
-3. **Work on a fresh clone or a clean checkout**, and start the session in plan mode (`claude --permission-mode plan`), which blocks file edits. In the default mode Claude Code still runs its built-in read-only commands (`ls`, `cat`, `grep`, `find`, `wc`, read-only `git`) and reads project files without asking, and asks for other commands. The review needs no write access to anything; `gh api` calls are GET only (no `-X`, `-f`, `-F` or `--input`). Checked: 2026-12, [permissions](https://code.claude.com/docs/en/permissions).
+3. **Work on a fresh clone or a clean checkout**, and start the session in plan mode (`claude --permission-mode plan`), which blocks file edits. In the default mode Claude Code still runs its built-in read-only commands (`ls`, `cat`, `grep`, `find`, `wc`, read-only `git`) and reads project files without asking, and asks for other commands. The review needs no write access to anything; `gh api` calls are GET only (no `-X`, `--method`, `-f`, `--raw-field`, `-F`, `--field` or `--input`). Classic branch protection can only be read with admin rights on the repository; without them the report says "not checked". Checked: 2026-12, [permissions](https://code.claude.com/docs/en/permissions).
 4. **Check the report before you share it.** It quotes file names, lines and CI run ids from your repository. If the repository is private, treat the report as private.
 5. **Remove it** when you are done: `/plugin uninstall harness-inspector@trunkline-harness-inspector` and `/plugin marketplace remove trunkline-harness-inspector`, or delete the skill folder you copied. The skill adds no files, settings or hooks to the reviewed repository. Claude Code itself keeps the session transcript on your machine, and the reviewed repository's own settings and hooks load as usual once you trust the folder, so do not review a repository you would not open in Claude Code.
 
-If the review runs somewhere your work agent is not allowed to read the repository, do not use it there. The skill is a prompt that runs in your own agent, so whatever it reads goes to the model you run it with.
+If the review runs somewhere your work agent is not allowed to read the repository, do not use it there. The skill is a prompt that runs in your own agent, so whatever it reads goes to the model you run it with, including anything secret that sits in a file it opens.
 
 ## What the report looks like
 
@@ -47,10 +47,10 @@ Tier: solo. Agents run: local terminal and cloud sessions.
 Verdict: instructions are short and the gate is real; two rules are believed enforced but are not.
 
 | Area            | 0-3 | Evidence |
-| 1 Instructions  | 3   | CLAUDE.md 61 lines, no contradictions found |
+| 1 Instructions  | 2   | CI fails above 200 lines (CLAUDE.md is 61); no trend recorded |
 | 4 Hooks         | 1   | "never skip tests" is prose; no hook or CI step checks it |
 | 5 Gate and CI   | 2   | gate equals CI; main green 58 of 60 push runs (window: 9 days) |
-| 6 Permissions   | 1   | deny rules exist, but cloud threads in a multi-repo project do not load them |
+| 6 Permissions   | 1   | deny rules exist, but cloud threads in a project do not load them |
 ...
 ### H2 [P1, cost S] "Tests may not be skipped" is prose only
 Evidence: CLAUDE.md:31; no match in .github/workflows or .claude/settings.json;
@@ -74,6 +74,7 @@ Instructions, skills, subagents, hooks and enforcement, gate and CI, permissions
 | [`references/checks.md`](plugins/harness-inspector/skills/harness-reviewer/references/checks.md) | tiers, read-only inventory commands, the ten areas |
 | [`references/report.md`](plugins/harness-inspector/skills/harness-reviewer/references/report.md) | report shape and an example finding |
 | [`docs/articles/`](docs/articles/auditing-your-own-agent-harness.md) | article: what the review found in the author's own setup |
+| [`CHANGELOG.md`](CHANGELOG.md) | changes by version |
 
 Terms: *harness* is everything around the model that steers an agent (instructions, hooks, permissions, CI); *gate* is the one local command that must pass before a push; *main* is the repository's default branch; *green/red* means CI passes/fails. Fuller glossary: `references/checks.md`.
 

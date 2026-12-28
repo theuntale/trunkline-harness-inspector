@@ -7,9 +7,16 @@ Short: aim for two pages. The owner reads the verdict and the "do first" list; t
 Tier: solo | small team | org. Agents run: local | cloud | CI.
 Verdict: <one sentence: what holds, what is believed but not enforced>
 
+## History numbers
+| Number | Value | Window | Command |
+| Green share of main push runs | <success / (success + failure)> | <first and last run date> | <gh api ...> |
+| Fix and revert share of commits | <n of N> | <30 days> | <git log ...> |
+| Longest red main | <duration, or "no red run in window"> | <window> | <gh api ...> |
+<Write "not checked" and the reason for a number you could not get. Say if the clone is shallow.>
+
 ## Scores
 | Area | 0-3 | Evidence (one line) |
-| 1 Instructions | 2 | CLAUDE.md 142 lines, no contradictions found |
+| 1 Instructions | 2 | CI fails above 200 lines (CLAUDE.md is 142); no trend recorded |
 ... ten rows
 
 ## Findings
@@ -34,7 +41,7 @@ Rules: findings are numbered `H1..`; severity P0-P3 as in the skill; no praise p
 Example finding (invented repo):
 
 ### H2 [P1, cost S] "Tests may not be skipped" is prose only
-Evidence: `CLAUDE.md:31` states it; `grep -rn "skip" .github/workflows tests` and `.claude/settings.json` show no check; `git log -S"pytest.mark.skip" --oneline` finds 4 commits adding skips.
+Evidence: `CLAUDE.md:31` states it; `grep -rn "skip" .github/workflows tests` and `.claude/settings.json` show no check; `git log -S"pytest.mark.skip" --oneline` finds 4 commits, each adding a skip (checked with `git show`; `-S` also lists removals).
 Why it matters: agents get a red test green by skipping it and nothing notices.
 Already covered? No hook, no CI step, the gate does not count skips.
 Fix: make the gate fail when the number of skipped tests rises above a recorded baseline.
