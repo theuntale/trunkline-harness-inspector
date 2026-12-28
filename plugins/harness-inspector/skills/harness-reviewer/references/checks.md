@@ -5,11 +5,14 @@ Decide once, then judge every area against it.
 
 | Tier | Who | Needs | Does not need |
 |---|---|---|---|
-| solo | one person, 1-5 repos | short instructions, one gate command, deny rules for secrets, a revert path, a cost habit; three eval cases on the most important skill | managed policy, audit trail, subagent roster, dashboards, full eval suites |
-| small team | 2-10 people | the above plus shared settings, hooks for rules that must hold, every gate check also run in CI, usage numbers, skill evals for the skills people depend on | org-wide policy delivery |
-| org | many teams | the above plus managed settings, MCP allow-lists, sandboxing, per-team ownership of shared skills, incident process | nothing is skipped; score all ten |
+| solo | one person | short instructions, one gate command, deny rules for secrets, a revert path, a cost habit; three eval cases on the most important skill | managed policy, audit trail, subagent roster, dashboards, full eval suites |
+| small team | one team, any size | the above plus shared settings, hooks for rules that must hold, every gate check also run in CI, usage numbers, skill evals for the skills people depend on | org-wide policy delivery |
+| org | several teams | the above plus managed settings, MCP allow-lists, sandboxing, per-team ownership of shared skills, incident process | nothing is skipped; score all ten |
 
-A high cost of failure (money, customer data, public releases, many repositories) moves the project one tier up.
+Base tier: who shares the harness (instructions, hooks, CI), not the number of repositories or contributors. High harm moves it one tier up: money, customer data, releases that others install, or one change that reaches many repositories.
+- 15 people in one team: small team.
+- Open source with one maintainer: solo; small team if others install its releases. Outside contributors are not the team, their issues and pull requests are untrusted input (area 6).
+- One person with many repositories: solo; small team if one shared file or workflow reaches them all.
 
 ## Where it runs (Checked: 2026-12)
 - Local terminal: reads user, project, local settings; hooks run.
@@ -27,6 +30,7 @@ Never read `.env` or other secret files, also not through `cat`, a content searc
 Not allowed: the project's check or fix scripts, installers, anything that writes, pushes or opens a PR. If a number needs a run, take the number from the last CI run instead.
 
 ## Inventory (read-only)
+With a remote, the CI history commands and how to read them are in `measurements.md`; without one, write those numbers as `not checked`.
 ```
 git remote   # remote names only: is there a remote at all?
 git rev-parse --is-shallow-repository   # true: history is cut, so report the counts below as lower bounds
@@ -91,84 +95,23 @@ def kind:
 git log --since=30.days --format=%s | cut -d'(' -f1 | cut -d: -f1 | sort | uniq -c | sort -rn | head
 git rev-list --count --since=30.days HEAD   # all commits in the window
 git log --since=30.days --format=%s | grep -ciE '^(fix|revert)'   # fix and revert subjects (adjust to the repo's commit style)
-gh api 'repos/<o>/<r>/actions/runs?branch=main&event=push&per_page=100' | jq -s '
-def bad: .conclusion | IN("failure", "timed_out", "startup_failure");
-def checked:
-  if length == 0 or (.[0] | type) != "object" or (.[0].workflow_runs | type) != "array"
-  then error("CI history not read: no workflow_runs list (API error or empty reply). Report not checked, never 0.") else . end
-  | INDEX(.[0].workflow_runs[]; .id | tostring) as $listed
-  | if all(.[1:][]; type == "object" and ($listed[.id | tostring] as $l | $l != null and (.run_attempt | type) == "number" and .run_attempt >= 1 and .run_attempt <= $l.run_attempt))
-    then . else error("CI history not read: an extra reply is not an attempt of a listed run (API error, wrong run or second page).") end
-  | .[0].workflow_runs + .[1:] | unique_by([.id, .run_attempt]);
-def state:
-  if length == 0 then "unknown"
-  elif any(.[]; bad) then "red"
-  elif any(.[]; .conclusion == null) then "pending"
-  elif all(.[]; .conclusion | IN("success", "neutral")) then "green"
-  else "unknown" end;
-INDEX(checked[]; "\(.id)/\(.run_attempt)") as $read
-| .[0] as $page | $page.workflow_runs as $list
-| (if ($page.total_count // 0) > ($list | length) then ([$list[] | select(.created_at == ([$list[].created_at] | min)) | .head_sha] | unique) else [] end) as $cut
-| [$list[] | select((.head_sha | IN($cut[]) | not) and .conclusion != "skipped")] as $runs
-| ($runs | group_by(.head_sha) | map(
-    [.[] | $read["\(.id)/1"]] as $first
-    | [$first[] | select(. != null and .conclusion != "skipped")] as $seen
-    | {now: state, rerun: any(.[]; .run_attempt > 1),
-       first: (if any($seen[]; bad) then "red" elif any($first[]; . == null) then "unread" else ($seen | state) end)})) as $c
-| [$c[] | select(.now | IN("green", "red"))] as $done
-| {from: ([$runs[].created_at] | min), to: ([$runs[].created_at] | max),
-   workflows: ([$runs[].workflow_id] | unique | length), runs: ($runs | length), attempts: ([$runs[].run_attempt] | add // 0),
-   commits: ($done | length), green: ([$done[] | select(.now == "green")] | length),
-   first_attempt_green: ([$done[] | select(.first == "green")] | length),
-   first_attempt_unread: ([$done[] | select(.first == "unread")] | length),
-   rerun: ([$c[] | select(.rerun)] | length), pending: ([$c[] | select(.now == "pending")] | length),
-   unknown: ([$c[] | select(.now == "unknown")] | length), left_out: ($cut | length)}'   # per commit, not per workflow run
-gh api 'repos/<o>/<r>/actions/runs?branch=main&event=push&per_page=100' --jq '.workflow_runs[]|select(.run_attempt>1)|[.id,.head_sha[0:7],.run_attempt,.conclusion,.name]|@tsv'   # the list shows only the latest attempt of a rerun
-gh api 'repos/<o>/<r>/actions/runs/<run id>/attempts/<n>'   # one call per earlier attempt n (1 to run_attempt-1) of each rerun run; feed them to both calculations
-gh api 'repos/<o>/<r>/actions/runs?branch=main&event=push&per_page=100' | jq -s '
-def bad: .conclusion | IN("failure", "timed_out", "startup_failure");
-def checked:
-  if length == 0 or (.[0] | type) != "object" or (.[0].workflow_runs | type) != "array"
-  then error("CI history not read: no workflow_runs list (API error or empty reply). Report not checked, never 0.") else . end
-  | INDEX(.[0].workflow_runs[]; .id | tostring) as $listed
-  | if all(.[1:][]; type == "object" and ($listed[.id | tostring] as $l | $l != null and (.run_attempt | type) == "number" and .run_attempt >= 1 and .run_attempt <= $l.run_attempt))
-    then . else error("CI history not read: an extra reply is not an attempt of a listed run (API error, wrong run or second page).") end
-  | .[0].workflow_runs + .[1:] | unique_by([.id, .run_attempt]);
-checked as $all
-| .[0].workflow_runs as $list
-| (([$list[].run_attempt] | add // 0) - ($all | length)) as $unread
-| [$all[] | select(.conclusion | IN("success", "neutral", "failure", "timed_out", "startup_failure"))]
-| reduce group_by(.updated_at)[] as $t ({last: {}, red: {}, since: null, incidents: []};
-    $t[0].updated_at as $at
-    | reduce ($t | sort_by(.run_number, .run_attempt))[] as $r (.;
-        ($r.workflow_id | tostring) as $w
-        | if (.last[$w] // 0) > $r.run_number then .
-          else .last[$w] = $r.run_number | if ($r | bad) then .red[$w] = true else del(.red[$w]) end end)
-    | if (.red | length) > 0 and .since == null then .since = $at
-      elif (.red | length) == 0 and .since != null
-      then .incidents += [{from: .since, to: $at, minutes: ((($at | fromdate) - (.since | fromdate)) / 60 | floor)}] | .since = null
-      else . end)
-| {incidents, open_since: .since, unread_attempts: $unread}'   # red main, from completion times
 gh api 'repos/<o>/<r>/branches/main/protection'   # classic branch protection
 gh api 'repos/<o>/<r>/rules/branches/main'        # rules that rulesets apply to the branch
 git grep -nIiE '(until|expires?)[^0-9]{0,12}[0-9]{4}-[0-9]{2}-[0-9]{2}' -- . ':(exclude,glob)**/.env*' ':(exclude,glob)**/*.env' ':(exclude,glob)**/*.pem' ':(exclude,glob)**/*.key' ':(exclude,glob)**/*.p12' ':(exclude,glob)**/*.pfx' ':(exclude,glob)**/id_rsa*' ':(exclude,glob)**/id_ed25519*' ':(exclude,glob)**/*secret*.json' ':(exclude,glob)**/*credential*.json' ':(exclude,glob)**/*token*.json' ':(exclude,glob)**/.npmrc' ':(exclude,glob)**/.pypirc' ':(exclude,glob)**/.netrc' ':(exclude,glob)**/*.tfvars' ':(exclude,glob)**/*.tfstate*' ':(exclude,glob)**/settings*.json' ':(exclude,glob)**/.mcp.json'   # dated exemptions
 ```
 Notes:
 - The allowed programs are the list under "Read-only commands"; the same limits on flags apply. This list assumes the default branch is `main`: use the real name.
-- Count commits, not workflow runs: one commit can start several workflows. A commit is **red** with any finished `failure`, `timed_out` or `startup_failure`; **pending** with an unfinished run and no failure; **green** only when every counted run finished with `success` or `neutral`; else **unknown** (for example only cancelled runs, or success plus cancelled). `skipped` runs are left out. `commits` is red plus green; print pending and unknown beside the share, never inside it. The state of a commit comes from the latest attempt of each run, so a failure followed by a cancelled re-run makes it `unknown`. `runs` counts workflow runs, `attempts` counts every attempt of them (a re-run adds one). A run whose latest attempt was skipped is not counted.
-- **Attempts:** the list shows only the latest attempt, so a successful rerun hides the first failure and its red time. For every run with `run_attempt` above 1 read attempts 1 to `run_attempt-1` and add them to both calculations: `{ gh api '<the list>'; gh api '…/attempts/1'; …; } | jq -s '<program>'`. With no rerun, pipe the list alone. First-attempt green = attempt 1 of every workflow of the commit was a success. If `first_attempt_unread` is above 0, report first-attempt green as "at least". If `unread_attempts` is above 0, or attempts were not read, the red-main result is not reliable in either direction: a missing green attempt can join two incidents into one longer one, a missing red one hides time. Report then: longest confirmed incident "not checked", the observed interval, and how many attempts are missing; never write "no red run in window".
-- Red main: red from the completion (`updated_at`, close to it; a run's jobs give `completed_at`) of the first failed run until every red workflow has a newer green run. A late finish of an older run changes nothing. `open_since` is an incident still open: report it as open, not as a duration. An incident that was already red at the oldest run is a lower bound. Attempts that finish in the same second count together.
-- Both calculations stop with `CI history not read` on an API error, an empty reply or an extra reply that is not an attempt of a listed run: report the numbers as `not checked` with that message, never as 0. For more than one page, run one page only.
 - No push run at all (`commits` 0, no incidents) is `not checked`, not a 0 and not "no red run": the branch may be named differently or CI may not run on push.
-- State the window (start, end, number of commits and workflows); under 20 commits, say the confidence is low and claim no trend. It is the 100 latest runs, often days, not weeks. When the API has more, every commit with a run at the oldest time on the page is left out (`left_out` counts them) because some of its runs may be missing (this assumes the runs of one push start in the same second; otherwise the boundary commit may still be partial). A commit is one head SHA: pushed twice, it counts once. One push gives runs for its head commit only, so call the number the green share of observed commits, not of all commits or of pushes. The usage numbers are written down with the command that gave them.
 - `git log -S<text>` lists commits that change how often the text occurs, removals as well as additions: read the diff of the file concerned (`git show <sha> -- <path>`, never an excluded file) before saying which.
 - Branch protection: HTTP 200 means classic protection is on; 404 "Branch not protected" means it is off; 403, or 404 with another message, means the plan or the token does not allow the check (write "not checked"). Rulesets are separate: an empty list `[]` from the second call means no active ruleset rule. Say "unprotected" only when both calls answered and neither shows a rule.
 - Never open settings files or `.mcp.json` whole: what you read goes to the model, even if the report does not quote it. The settings call drops every `env` and `headers` value at any depth; the `.mcp.json` call prints server names, type, program name, the names of `env` and header keys, and whether the launched package has an exact version (`pinned`: `true` or `false` only for a launcher and flags the query knows; `null` cannot be told, write `not checked`), and the names whose value is written in the file instead of a `${VAR}` reference: `literal_keys`, `empty_keys`, `placeholder_keys` (a guess from the text). A credential-like name in `literal_keys` of a tracked file is a **possible hardcoded credential, validity not verified**: report it without opening the value, as P1; P0 needs other proof (a secret scanner's verdict, the owner's word, a log of use). Empty and placeholder values are not credentials. Masking of settings strings is best effort: a secret under a name the query does not know, as a bare argument or in a URL query can still show. A secret inside `args` or `url` of `.mcp.json` is neither printed nor listed. Docker images count as pinned only by digest.
 - Read the whole list of dated matches; if it is long, narrow it by path, do not cut it with `head`. It finds only dates written after "until" or "expires", and not in the excluded files.
 - For each hook list event, matcher, script and what happens when the script cannot start; for each agent file list tools and model. If a usage log exists, count how often each agent and skill was used; if not, say "no usage data" and do not call anything unused.
 
-## Large repositories
+## Large repositories and short budget
 Over about 30 skills or 10 instruction files, do not read everything. Read in this order: always-loaded instructions; settings (through the queries above) and hook scripts; workflows that gate the default branch; then skills: the longest, the most used (usage log), and those whose descriptions share words. Read at most 30 skill and instruction files in full, compare skills pairwise only within one theme, and put one line in the report: `Coverage: read <n> of <m> skills, <n> of <m> instruction files, <n> of <m> workflows; chosen by <rule>`. Never call an unread file fine.
+
+Short of time or context: keep, in this order, the review status with the not-checked list, confirmed P0 and P1 findings, the ten scores, the statuses of earlier findings. Drop first: P3 findings, extra contradiction pairs, pairwise reading of skills, second pieces of evidence. Then the status is `partial`.
 
 ## The ten areas
 Each area gets 0-3 from the level table below, or one of:
@@ -183,6 +126,8 @@ General meaning: 0 absent, 1 present but relies on memory or is weak, 2 works on
 Level 2 lists what is required. A required part that is **absent** (you looked and it is not there) caps the area at 1, however many extras exist. A required part that **cannot be read** does not cap it: score what you read and write `partial: <what was not checked>` beside the score; `not checked` when nothing required could be read. 3 needs every required part read and present, plus what the last column adds. Extras are worth naming and never raise a score on their own.
 
 Numbers: the 1,536-character listing cut is a limit the tool applies. 200 lines per CLAUDE.md, 500 per SKILL.md, three eval cases, 20 commits for confidence are targets: judge the effect, a small overrun alone does not cap a score.
+
+How far the evidence for the required part goes caps the score (the words are in `SKILL.md`, rule 1): `declared` only, at most 1; `configured` or `ran`, at most 2; 3 needs `held`. A control that lives where you cannot read it (server rules, a shared or external workflow, organisation policy) is "cannot be read", not absent.
 
 | Area | 1 | Required for 2 | Adds for 3 | Extras |
 |---|---|---|---|---|

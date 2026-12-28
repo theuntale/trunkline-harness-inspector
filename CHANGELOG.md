@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.2.0 (2026-12-28)
+
+- Evidence levels: `declared`, `configured`, `ran`, `held`. They cap the area score as before (a text alone is at most 1, a 3 needs a number over time) and decide the wording. "Absent" only when every place that could hold the control was read.
+- Report contract as the last step, and a status line: complete, partial or blocked, with the reason.
+- What to keep and what to drop first when time or context runs short.
+- Tiers follow who shares the harness, not a head count or the number of repositories; high harm moves one tier up. Examples included.
+- The CI history commands moved to `references/measurements.md`, read only when there is a remote.
+- Six more test repositories (`evals/07`-`12`), trigger examples and a table of past defects with the case that covers each.
+- How this version was checked: [`docs/evaluation.md`](docs/evaluation.md).
+
 ## 1.1.2 (2026-12-28)
 
 - CI numbers: the two queries stop with `CI history not read` on an API error, an empty reply or a wrong attempt reply; before, an error object gave zeros.

@@ -2,6 +2,8 @@
 
 **Audit the harness around your AI coding agents.** A Claude Code skill that reads a repository's `CLAUDE.md` / `AGENTS.md`, skills, subagents, hooks, permissions, CI and cost rules, and returns a scored report: every finding has evidence (a file and line, a command, a CI run), a fix cost, and advice sized to your team. A solo developer is not told to build an enterprise setup.
 
+It keeps three things apart: what is only declared, what is configured where agents run and able to block, and what a number from history shows. The levels guide the agent's scores and wording; nothing here enforces them.
+
 **The plugin ships no executable scripts and no runtime dependencies.** It is one skill written as plain Markdown, plus two small JSON manifests that only list files so the plugin can be installed. The Markdown includes read-only shell and `jq` commands that the reviewing agent runs; the test repositories hold made-up code as text. The skill tells your agent to read, count and report, and not to change the repository it reviews. That is an instruction to the agent, not something this repository can enforce, so read the commands first. They are meant to be read-only (`git log`, `grep`, `wc`, `find`, `jq`, `gh api` GET calls and a few text tools); the full list, with the flags that are banned, is written out in the skill.
 
 > Created by [Anatolii Zhloba](https://github.com/theuntale) ([LinkedIn](https://www.linkedin.com/in/theuntale)). Personal project, best effort, Apache-2.0. Not affiliated with any employer.
@@ -77,6 +79,7 @@ Instructions, skills, subagents, hooks and enforcement, gate and CI, permissions
 |---|---|
 | [`SKILL.md`](plugins/harness-inspector/skills/harness-reviewer/SKILL.md) | the skill: rules of the review and six steps |
 | [`references/checks.md`](plugins/harness-inspector/skills/harness-reviewer/references/checks.md) | tiers, read-only inventory commands, the ten areas, gotchas |
+| [`references/measurements.md`](plugins/harness-inspector/skills/harness-reviewer/references/measurements.md) | CI history numbers, read only when the repository has a remote |
 | [`references/report.md`](plugins/harness-inspector/skills/harness-reviewer/references/report.md) | report shape and an example finding |
 | [`references/contradictions.md`](plugins/harness-inspector/skills/harness-reviewer/references/contradictions.md) | how to find contradictions between instruction files, skills and rules, and how to report them |
 | [`docs/articles/`](docs/articles/auditing-your-own-agent-harness.md) | article: what the review found in the author's own setup |
@@ -98,19 +101,19 @@ One Claude Code skill. An agent that follows it reads the setup around coding ag
 
 ### How it works
 1. The user asks for a harness review; the agent loads [`SKILL.md`](plugins/harness-inspector/skills/harness-reviewer/SKILL.md) and picks a tier (solo, small team, org).
-2. It runs the read-only commands of [`checks.md`](plugins/harness-inspector/skills/harness-reviewer/references/checks.md): files, settings, history, CI runs.
+2. It runs the read-only commands of [`checks.md`](plugins/harness-inspector/skills/harness-reviewer/references/checks.md): files, settings, history; with a remote, the CI runs of [`measurements.md`](plugins/harness-inspector/skills/harness-reviewer/references/measurements.md).
 3. It scores ten areas 0-3, or `not checked` / `not applicable` with the reason.
 4. For each gap it first looks for what already covers it, then reports severity, evidence and fix cost.
-5. It prints the report ([shape](plugins/harness-inspector/skills/harness-reviewer/references/report.md)) and changes nothing.
+5. It checks the report against a short contract, marks it complete, partial or blocked, prints it ([shape](plugins/harness-inspector/skills/harness-reviewer/references/report.md)) and changes nothing.
 
 ### Reading order
-`SKILL.md` → `references/checks.md` → `report.md` → `repeat.md` and `contradictions.md` → [`evals/`](evals/README.md) → [`docs/evaluation.md`](docs/evaluation.md) → [`CHANGELOG.md`](CHANGELOG.md).
+`SKILL.md` → `references/checks.md` → `measurements.md` → `report.md` → `repeat.md` and `contradictions.md` → [`evals/`](evals/README.md) → [`docs/evaluation.md`](docs/evaluation.md) → [`CHANGELOG.md`](CHANGELOG.md).
 
 ### Claims and how to check them
 | Claim | File | Way to check |
 |---|---|---|
 | Commands only read | `checks.md`, "Read-only commands" | compare each command in the block with the list |
-| CI numbers are right on the listed cases; an API error is never 0 | [`evals/ci-data.md`](evals/ci-data.md) | feed a case to the quoted `jq` program |
+| CI numbers are right on the listed cases; an API error is never 0 | [`evals/ci-data.md`](evals/ci-data.md) | feed a case to the `jq` program quoted in `measurements.md` |
 | Secret values are not printed | the two `jq` queries for settings and `.mcp.json` | run them on a file with a dummy value |
 | Planted faults are found | [`evals/`](evals/README.md), [`docs/evaluation.md`](docs/evaluation.md) | build a test repository, run a review, compare with the key |
 | What a report looks like | [`docs/example-report.md`](docs/example-report.md) | one unedited run of 1.1.1 |
@@ -122,6 +125,7 @@ One Claude Code skill. An agent that follows it reads the setup around coding ag
 
 ### Known limits
 - On the six test repositories the skill found no more planted faults than a plain prompt (22 of 22 both, version 1.1.1; for 1.1.2 only repository 04 was rerun). One model, one run each, repositories written by the skill's author.
+- Version 1.2.0: on three new repositories with one run each it passed 12 of 12 checks, 1.1.2 passed 10 and a plain prompt 11. That is within noise and shows no advantage. The runs used a text built on an earlier state of 1.1.2.
 - CI numbers cover the latest 100 runs of the default branch; one page only.
 - "Read-only" is an instruction to the agent, not something this repository can enforce.
 - An unrecognised launcher or flag gives `pinned: null`, not a verdict.

@@ -4,7 +4,8 @@ Short: aim for two pages. The owner reads the verdict and the "do first" list; t
 
 ```
 # Harness review: <repo> @ <short sha>, <date>
-Tier: solo | small team | org. Agents run: local | cloud | CI.
+Review: complete | partial - <reason> | blocked - <reason>
+Tier: <solo | small team | org> (<who shares the harness>; high harm: <what, or none>). Agents run: local | cloud | CI.
 Verdict: <one sentence: what holds, what is believed but not enforced>
 
 ## History numbers
@@ -17,7 +18,7 @@ Verdict: <one sentence: what holds, what is believed but not enforced>
 
 ## Scores
 | Area | 0-3, not checked, not applicable | Evidence or reason (one line) |
-| 1 Instructions | 2 | 142 lines, consistent; no size check or recorded number |
+| 1 Instructions | 2 | configured: 142 lines, consistent; no size check or recorded number |
 | 5 Gate and CI | 2 | partial: branch protection not checked (API 403) |
 ... ten rows
 
@@ -45,6 +46,16 @@ Fix: <one concrete change>
 Coverage: <only for a large repository, see checks.md>
 - <what you could not read or run, and why>
 ```
+
+Review status: `complete` = every area is scored or `not applicable`; `partial` = something that exists or may exist was not read, or the work stopped early; `blocked` = no area could be scored. The reason names what is missing.
+
+## Before sending
+- Ten areas, each once, each with a score or a state and its reason.
+- Every finding has evidence (or is marked `Suspected`), severity, cost and an id no other finding has.
+- Every number has its window and the command or log it came from; an unavailable one is "not checked", never 0.
+- Every id of an earlier report has a status; `closed` rests on a check of the fix, not on a commit subject, a note or silence.
+- "Do first" names only findings in this report.
+- The status line matches the "Not checked" list; no fix was applied; no book, article or author is cited for an idea (links to tool documentation are fine).
 
 Rules: findings are numbered `H1..`; severity P0-P3 as in the skill; no praise paragraphs, but a "Keep" line of at most 3 strong decisions is allowed so a later cleanup does not remove them; no names of where an idea came from.
 

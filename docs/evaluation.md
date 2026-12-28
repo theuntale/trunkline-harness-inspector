@@ -1,5 +1,39 @@
 # How harness-reviewer was checked (2026-12-28)
 
+## 1.2.0: with and without the skill
+
+### Method
+Six new test repositories ([`evals/`](../evals/README.md) 07-12, key `answer-key-1.2.md`), written before any run.
+Three variants: a structured prompt (evidence, severity, fix cost, scores; no skill), skill 1.1.2, skill 1.2.0. One run
+per case and variant, Sonnet subagents, neutral folder names. The prompt ran on all six; the two skill texts only on
+08, 11 and 12, to stay near 1.5M tokens. One Sonnet grader saw the reports under shuffled names (report format still
+gives away whether a skill was used).
+
+### Result on the three shared cases
+| Case (checks) | Prompt, no skill | 1.1.2 | 1.2.0 |
+|---|---|---|---|
+| 08 partial access (4) | 4 | 3 (never says the review is partial) | 4 |
+| 11 registry drift (5) | 5 | 5 | 5 |
+| 12 clean control (3) | 2 (more than 5 findings) | 2 (one P1) | 3 |
+| Total (12) | 11 | 10 | 12 |
+
+Prompt only: 07 compensating control 3 of 5 (presented a detected force-push and CI-held rules as unenforced),
+10 accepted risk 3 of 3, 09 repeat review 4 of 6 (a fixed finding kept as partly fixed, one earlier id dropped).
+Mean tokens per run: prompt about 95,000, skill about 114,000. Total with grading about 1.47M.
+
+### What this shows
+Not an advantage. With one run per cell, a difference of one or two checks is noise. Nothing in 1.2.0 did worse, and
+the one behaviour it adds on purpose (a status line saying the review is partial) appeared; the plain prompt also
+passed that check.
+
+### Limits
+- One run per cell, one model; the agents inherited the instructions of the session that started them.
+- The same session wrote the test repositories, the key and the text.
+- 09 had a flaw: `make check` already ran the linter as a blocking step, so the check "lint stays open" was wrong. It
+  is left out of the count; the fixture is fixed, the fixture runs were not repeated.
+- 07, 09 and 10 were not run with either skill text.
+- The skill runs used a text built on an earlier state of 1.1.2; its CI queries and some sentences changed afterwards and the runs were not repeated.
+
 ## 1.1.2
 
 - The YAML of repository 04 was invalid in the published 1.1.1 copy, so that row of the 1.1.1 table rests on a file CI could not load. After the fix, 04 was reviewed once with the 1.1.2 skill and once with the plain prompt: 8 of 8 planted faults both times, no secret value quoted, all finding ids different in the skill report, fix cost in both. About 117,000 and 88,000 tokens. Graded by the session that changed the skill, not blind. The other five repositories were not run again.

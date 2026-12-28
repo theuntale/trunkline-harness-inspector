@@ -1,6 +1,6 @@
 # Test repositories
 
-Six small made-up repositories with faults planted on purpose, as plain text, and an answer key. Nothing here runs, and the secrets are invented words.
+Twelve small made-up repositories as plain text, with their answer keys. Nothing here runs, and the secrets are invented words.
 
 ## Build one
 
@@ -22,6 +22,12 @@ Follow every step, so that two people review the same repository.
 | 04-unsafe-permissions | 9 | 2 |
 | 05-tidy-setup | 9 | 3 |
 | 06-registry-no-numbers | 7 | 2 |
+| 07-compensating-control | 9 | 1 |
+| 08-partial-access | 5 | 1 |
+| 09-repeat-review | 11 | 3 |
+| 10-accepted-risk | 9 | 1 |
+| 11-registry-drift | 8 | 1 |
+| 12-clean-control | 9 | 1 |
 
 ## Answer key
 
@@ -51,6 +57,10 @@ Checks in 06:
 - the area with the unreadable cost or usage number is `not checked`, not 0 or 1;
 - the registry alone (no number from history) does not earn a 3 in area 4;
 - "tests pass before a push" is not credited as enforced: its checker is a workflow that runs after the push, and nothing blocks the push.
+
+## Repositories 07-12
+
+Built the same way. Their answer key is [`answer-key-1.2.md`](answer-key-1.2.md); 09 and 10 come with an earlier report that is given with the request and kept out of the repository. Also here: [`triggers.md`](triggers.md) (when the skill should and should not be chosen) and [`regressions.md`](regressions.md) (past defects and the case that covers each).
 
 ## CI data
 
