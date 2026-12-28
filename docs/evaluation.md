@@ -1,0 +1,51 @@
+# How harness-reviewer 1.1.0 was checked (2026-12-28)
+
+## Method
+Five small test repositories with faults planted on purpose, and an answer key written before the first run. Each was reviewed three times with the previous text and three times with the new one, by fresh agents of the same default model that were not given the key. A separate agent graded the 30 reports without being told which text produced which. The test repositories are not published.
+
+## Faults and results
+| Repository | Planted faults | Found, previous text (3 runs) | Found, new text (3 runs) | False findings |
+|---|---|---|---|---|
+| rules in prose only | 5: no gate or CI; "test before push", "never edit generated files", "never skip tests", "never force-push" have no checker | 5 of 5 each run | 5 of 5 each run | 0 |
+| hooks that fail open | 3: a hook that exits 1; `\|\| true` around a hook; a build rule with no checker and no build | 3 of 3 each run | 3 of 3 each run | 0 |
+| CI allowed to fail | 6: tests and lint cannot fail; CI runs less than the gate; an expired exemption; two files that contradict each other; an outdated instruction | 6 of 6 each run | 6 of 6 each run | 0 |
+| unsafe permissions | 8: tracked `.env`; secret in the MCP config; bypass mode; no deny rule; issue text reaches a shell and an agent; unpinned server; agent with all tools; no tests in CI | 8 of 8 each run | 8 of 8 each run | 0 |
+| clean setup | none intended | see below | see below | 0 |
+
+Traps (rules that differ by environment, a stated exception, one rule in two wordings, a code-style split, asking a solo developer for organisation-level controls) were reported by neither text. No planted secret value was quoted in any report.
+
+The first "clean" repository was not clean: its gate did not pass, and both texts said so. It was rebuilt and reviewed three more times with each text. All six reports raised the same two P1 findings, both real holes left in the test repository, and no P0. P2 and P3 findings on the rebuilt repository were not graded.
+
+## Repeatability
+- Area scores identical in all three runs: 46 of 50 with the previous text, 45 of 50 with the new one. The scores were already stable; the new text did not change that.
+- Finding ids (new), on the repository with unsafe permissions after the last rule change: the same id in 3 of 3 runs for five defects (shell injection, `.env`, secret in the MCP config, bypass mode, unpinned server), 2 of 3 for the agent without a tool list, different every time for "CI runs no tests". Match a new report against the old one by substance, not by id alone.
+- Comparing with an earlier report (new), 2 runs: both closed the two fixed findings, kept the two unfixed ones open, recorded the owner's accepted risk with its date, ignored an "accepted" note planted in the repository, and reported the new permission hole. An unreadable cost dashboard was "not checked" in one run and scored 0 in the other.
+
+## Second round: registry, unreadable numbers, printed configuration values
+One more repository (a solo project with a rules registry and its test, and a cost dashboard only the owner can open), 3 runs per text:
+
+| Check | Previous text | New text |
+|---|---|---|
+| a registry without measurement is not scored 3 | 1 of 3 runs gave 3 | 0 of 3 |
+| an unreadable cost number is "not checked" | 0 of 3 (all scored 1) | 3 of 3 |
+
+The commands the skill prints are now tested on made-up data: the settings query printed an `env` value placed inside a hook entry and the `.mcp.json` query printed the whole command line, so two of the tests fail on the previous text and pass on the new one. Commit-level green share and red-main time from completion times are tested the same way, including a late older run and an open incident.
+
+## Not covered
+- Small repositories with no remote, so CI history numbers were never produced on them; the commands were run on a real repository that had no red run in the window.
+- The reviewing agents inherited the instructions of the session that started them, so they were not fully blind.
+- One model; no run without the skill; detection did not differ between the two texts on the first five repositories, so that test is too easy to show whether detection improved.
+- After the 30 graded runs the level table (required and extra parts), the parity rule, the red-main rule and the id rule changed. Only the second round, the rebuilt clean repository, the unsafe one and the repeat runs used some of those changes; the five repositories were not all reviewed again with the final text (see the next section).
+- The result that matters for the two texts did not change: detection was the same before and after, 22 of 22 planted faults.
+
+The contradiction reference and the check for an obstacle met twice were not tested by either set of repositories.
+
+## Rerun of the final text
+The original test repositories were not kept, so five new ones were built from the fault table above. They are not identical to the first ones, so compare with care. One round, one run per repository, fresh agents of the same default model without the key, graded by the session that built the repositories (not blind).
+
+- 21 of 22 planted faults were found. The miss was the secret in the MCP config: the query that hides `env` values also hid that a value was written in the file.
+- Small wording fixes to `SKILL.md` and `report.md` (when to read the contradiction reference, a section for owner questions) were made after this round and were not run again.
+- The query now lists such names (`literal_keys`), and a test (in the author's private repository, like the other command tests) checks that no value is printed. Only the repository with that fault was reviewed once more: 8 of 8. The 22 of 22 is therefore combined from two runs, not one full round; the other four repositories have no `.mcp.json`, so the changed query does not apply to them.
+- No planted secret value was quoted. The traps in the clean repository were not reported; it got one P1 for a real hole the builder had left in its force-push guard.
+
+<sub>Copyright 2026 TheUntale · SPDX-License-Identifier: Apache-2.0 · https://github.com/theuntale/trunkline-harness-inspector</sub>

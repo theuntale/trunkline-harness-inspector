@@ -12,7 +12,7 @@ The skill is open: [trunkline-harness-inspector](https://github.com/theuntale/tr
 
 Plenty of tools score a setup by checking that files exist: an instructions file, a hooks folder, a CI workflow. That is quick and useful. But a repository can have all the files and still let an agent push a broken change.
 
-So the first rule of the skill is: look at what actually happened. Before scoring anything, it takes at least three numbers from history: how often the main branch was green (tests passed), how many commits were fixes or reverts (undoing a bad change), and how long main stayed red (tests failing). On my two repositories, the latest runs the API returned for pushes to main were 12 green and 0 red in one, and 22 green and 0 red in the other. That is a short window, and the report says so.
+So the first rule of the skill is: look at what actually happened. Before scoring anything, it takes at least three numbers from history: how often the main branch was green (tests passed), how many commits were fixes or reverts (undoing a bad change), and how long main stayed red (tests failing). On my two repositories, the latest runs the API returned for the main branch were 12 green and 0 red in one, and 22 green and 0 red in the other. That is a short window, and the report says so.
 
 ## 2. What the review found in my own setup
 
@@ -25,7 +25,7 @@ Seven findings, none acted on at the time of writing. Four of them taught me som
 
 ## 3. Size the advice to the team
 
-My first checklist asked for managed policies, audit trails and a subagent roster. That is advice for a large organisation. The skill now decides a tier first (solo, small team, org), judges each of ten areas against it, and ends the report with a list of what this team does **not** need. A solo developer needs short instructions, one check command, deny rules for secrets, a way to revert and one weekly cost line. Asking for more is a wrong finding.
+My first checklist asked for managed policies, audit trails and a subagent roster. That is advice for a large organisation. The skill now decides a tier first (solo, small team, org), judges each of ten areas against it, and ends the report with a list of what this team does **not** need. A solo developer needs short instructions, one check command, deny rules for secrets, a way to revert, one weekly cost line and three test cases for the most important skill. Asking for more is a wrong finding.
 
 ## 4. Every finding has a price
 
@@ -38,7 +38,7 @@ The review leans on facts about Claude Code: the size at which instruction files
 ## What did not work
 
 - The first version had no answer for a refused API call. Branch protection returned 403 (a plan limit), and "missing" and "not checkable" are different findings. The skill now says "not checked" and looks for a substitute.
-- The first inventory command counted `skipped` CI runs together with the rest. Those are runs skipped by path filters, not results. The skill now computes the green share from successes and failures only, and says so.
+- The first inventory command counted `skipped` CI runs together with the rest. Those are runs skipped by path filters, not results. The skill now leaves them out of the green share, and says so.
 - The first version did not ask for dated exemptions or for the hook command at all. Both came from running it on real repositories, not from planning it.
 
 If you run agents on real repositories and want to compare reports, you can find me on [LinkedIn](https://www.linkedin.com/in/theuntale).
@@ -49,11 +49,13 @@ If you run agents on real repositories and want to compare reports, you can find
 
 | Claim | Value | Source |
 |---|---|---|
-| Main push runs, repo A / repo B | 12 success, 0 failed / 22 success, 0 failed (skipped runs excluded) | `gh api 'repos/<owner>/<repo>/actions/runs?branch=main&per_page=100'`, 27 Dec 2026; only the latest runs |
+| Runs on main, repo A / repo B | 12 success, 0 failed / 22 success, 0 failed (skipped runs excluded) | `gh api 'repos/<owner>/<repo>/actions/runs?branch=main&per_page=100'`, 27 Dec 2026; only the latest runs |
 | Findings in the trial | 7, five of cost S | the trial report of 27 Dec 2026 |
 | Instruction file sizes | 49 and 96 lines | `wc -l CLAUDE.md` |
 | Longest skill description | 482 and 404 characters (listing cut: 1,536) | `grep` of SKILL.md; limit from the official skills page, Checked 2026-12 |
 | Hook `onFailure`, 200-line target, cloud-thread settings | official hooks, memory and settings pages | code.claude.com/docs, Checked 2026-12 |
 | Branch protection unavailable | HTTP 403 | `gh api repos/<owner>/<repo>/branches/main/protection`, 27 Dec 2026 |
+
+Limit of the first row: the command that produced these counts filtered the branch only, not `event=push`, and counted workflow runs, not commits. The numbers were not recounted; the skill now counts per commit and filters push events.
 
 <sub>Copyright 2026 TheUntale · SPDX-License-Identifier: Apache-2.0 · https://github.com/theuntale/trunkline-harness-inspector</sub>

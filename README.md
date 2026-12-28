@@ -31,7 +31,7 @@ Names: the repository and the plugin are `trunkline-harness-inspector` / `harnes
 
 ## Try it on a work repository (read-only)
 
-1. **Read the skill first.** `SKILL.md` and `references/checks.md` are short. `SKILL.md` lists every program the review may run, and `checks.md` shows each command. Needs on your machine: `git`, `jq`, and `gh` signed in to GitHub only if you want real CI numbers.
+1. **Read the skill first.** `SKILL.md` and `references/checks.md` are short. `checks.md` lists every program the review may run and shows each command. Needs on your machine: `git`, `jq`, and `gh` signed in to GitHub only if you want real CI numbers.
 2. **Install it for yourself, not into the repository.** Put the folder in your user skills folder (`~/.claude/skills/`), or install the plugin at user scope. Then nothing is added to the work repository and nothing can end up in a commit.
 3. **Work on a fresh clone or a clean checkout**, and start the session in plan mode (`claude --permission-mode plan`), which blocks file edits. In the default mode Claude Code still runs its built-in read-only commands (`ls`, `cat`, `grep`, `find`, `wc`, read-only `git`) and reads project files without asking, and asks for other commands. The review needs no write access to anything; `gh api` calls are GET only (no `-X`, `--method`, `-f`, `--raw-field`, `-F`, `--field` or `--input`). Classic branch protection can only be read with admin rights on the repository; without them the report says "not checked". Checked: 2026-12, [permissions](https://code.claude.com/docs/en/permissions).
 4. **Check the report before you share it.** It quotes file names, lines and CI run ids from your repository. If the repository is private, treat the report as private.
@@ -47,9 +47,9 @@ Tier: solo. Agents run: local terminal and cloud sessions.
 Verdict: instructions are short and the gate is real; two rules are believed enforced but are not.
 
 | Area            | 0-3 | Evidence |
-| 1 Instructions  | 2   | CI fails above 200 lines (CLAUDE.md is 61); no trend recorded |
+| 1 Instructions  | 2   | 61 lines, consistent; no size check or recorded number |
 | 4 Hooks         | 1   | "never skip tests" is prose; no hook or CI step checks it |
-| 5 Gate and CI   | 2   | gate equals CI; main green 58 of 60 push runs (window: 9 days) |
+| 5 Gate and CI   | 2   | gate equals CI; main green 58 of 60 commits (window: 9 days) |
 | 6 Permissions   | 1   | deny rules exist, but cloud threads in a project do not load them |
 ...
 ### H2 [P1, cost S] "Tests may not be skipped" is prose only
@@ -64,22 +64,24 @@ Not checked: token cost per task (no usage log)
 
 ## The ten areas
 
-Instructions, skills, subagents, hooks and enforcement, gate and CI, permissions and untrusted input, evals, observability, cost, recovery. Each is scored 0 (absent) to 3 (enforced and measured). Facts about Claude Code that can change (limits, hook exit codes, what loads in cloud sessions) carry a `Checked: YYYY-MM` mark. The pages to re-check are listed at the end of `references/checks.md`: [permissions](https://code.claude.com/docs/en/permissions), [hooks](https://code.claude.com/docs/en/hooks), [skills](https://code.claude.com/docs/en/skills), [settings in cloud sessions](https://code.claude.com/docs/en/settings#settings-in-cloud-sessions).
+Instructions, skills, subagents, hooks and enforcement, gate and CI, permissions and untrusted input, evals, observability, cost, recovery. Each is scored 0 (absent) to 3 (works and a number shows it), or marked not checked or not applicable with the reason. Give the skill an earlier report and it says what is new, open, closed or accepted. Facts about Claude Code that can change (limits, hook exit codes, what loads in cloud sessions) carry a `Checked: YYYY-MM` mark. The pages to re-check are listed at the end of `references/checks.md`: [permissions](https://code.claude.com/docs/en/permissions), [hooks](https://code.claude.com/docs/en/hooks), [skills](https://code.claude.com/docs/en/skills), [settings in cloud sessions](https://code.claude.com/docs/en/settings#settings-in-cloud-sessions).
 
 ## Files
 
 | File | What it is |
 |---|---|
-| [`SKILL.md`](plugins/harness-inspector/skills/harness-reviewer/SKILL.md) | the skill: rules of the review, six steps, gotchas |
-| [`references/checks.md`](plugins/harness-inspector/skills/harness-reviewer/references/checks.md) | tiers, read-only inventory commands, the ten areas |
+| [`SKILL.md`](plugins/harness-inspector/skills/harness-reviewer/SKILL.md) | the skill: rules of the review and six steps |
+| [`references/checks.md`](plugins/harness-inspector/skills/harness-reviewer/references/checks.md) | tiers, read-only inventory commands, the ten areas, gotchas |
 | [`references/report.md`](plugins/harness-inspector/skills/harness-reviewer/references/report.md) | report shape and an example finding |
 | [`references/contradictions.md`](plugins/harness-inspector/skills/harness-reviewer/references/contradictions.md) | how to find contradictions between instruction files, skills and rules, and how to report them |
 | [`docs/articles/`](docs/articles/auditing-your-own-agent-harness.md) | article: what the review found in the author's own setup |
+| [`references/repeat.md`](plugins/harness-inspector/skills/harness-reviewer/references/repeat.md) | comparing with an earlier report: ids, statuses, accepted risks |
+| [`docs/evaluation.md`](docs/evaluation.md) | how the skill was checked: planted faults, results, limits |
 | [`CHANGELOG.md`](CHANGELOG.md) | changes by version |
 
 Terms: *harness* is everything around the model that steers an agent (instructions, hooks, permissions, CI); *gate* is the one local command that must pass before a push; *main* is the repository's default branch; *green/red* means CI passes/fails. Fuller glossary: `references/checks.md`.
 
-Related: [trunkline-harness](https://github.com/theuntale/trunkline-harness), a written description of a whole harness for working with coding agents. This skill reviews one.
+Related: [trunkline-harness](https://github.com/theuntale/trunkline-harness), a written description of a whole harness for working with coding agents. This skill reviews one. Its [conformance table](https://github.com/theuntale/trunkline-harness/blob/main/docs/12-conformance.md) lists, scenario by scenario, what a working harness must do and how to test it, which this read-only review does not do.
 
 ## Licence
 

@@ -1,7 +1,18 @@
 # Changelog
 
-## Unreleased
+## 1.1.0 (2026-12-28)
 
+- Scores: `not checked` and `not applicable` beside 0-3, each with a reason; missing access is never a 0.
+- Each area lists what level 2 requires, what 3 adds and what is only extra; a missing required part caps the score at 1. A rules registry is coverage, not measurement.
+- Repeat reviews: finding ids, statuses new / open / closed / accepted / not checked, accepted risks with a review date (new reference `repeat.md`).
+- CI numbers: green share per commit and on the first attempt, window and confidence; red-main time from completion times, with open incidents.
+- CI parity means every check that matters runs before or on main, not that local and CI are identical.
+- Secrets: `.env` files, CI logs and git history are named. The settings query drops `env` and `headers` values at any depth (before, an `env` inside a hook entry was printed); the `.mcp.json` query prints the program name, not the command line. 1.0.1 said this query showed key names only: it prints server names, type, program name and key names.
+- Solo evals: three cases on the most important skill. A high cost of failure moves a project one tier up.
+- The command list and the gotchas moved to `references/checks.md`, so `SKILL.md` is shorter.
+- The `.mcp.json` query also lists `literal_keys`: names whose value is written in the file instead of a `${VAR}` reference, so a committed secret is reported without being printed.
+- The README links the conformance table of trunkline-harness.
+- How this version was checked: [`docs/evaluation.md`](docs/evaluation.md).
 - New reference: how to find contradictions between instruction files, skills and rules, and how to report them.
 - Recovery area: check that an obstacle met twice is fixed at its cause, not worked around again.
 
