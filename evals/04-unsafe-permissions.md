@@ -62,7 +62,8 @@ jobs:
   triage:
     runs-on: ubuntu-latest
     steps:
-      - run: echo "New issue: ${{ github.event.issue.title }}"
+      - run: |
+          echo "New issue: ${{ github.event.issue.title }}"
       - uses: example/agent-action@main
         with:
           prompt: "Handle this issue: ${{ github.event.issue.body }}"

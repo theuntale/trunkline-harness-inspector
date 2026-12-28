@@ -1,5 +1,19 @@
 # Changelog
 
+## 1.1.2 (2026-12-28)
+
+- CI numbers: the two queries stop with `CI history not read` on an API error, an empty reply or a wrong attempt reply; before, an error object gave zeros.
+- Green share counts unique commits (a SHA pushed twice counts once) and is named so. `runs` and `attempts` are separate numbers.
+- A run whose latest attempt was skipped is no longer judged by an older attempt. Events of one second count together. At the page boundary every commit with the oldest start time is left out.
+- Unread re-runs: the report says "longest confirmed incident not checked", not "lower bound". 1.1.1 was wrong: a missing attempt can also make an incident too long.
+- MCP pin: `true` or `false` only for a launcher and flags the query knows, else `null`; prerelease versions with hyphens count as exact.
+- Finding ids of prose rules carry the first words of the rule, so two rules under one heading differ.
+- `git remote` (names only) is allowed; `git remote -v` is not.
+- A rules registry, even with a passing test, is not taken as proof that a checker exists, runs in time or blocks.
+- Test repositories: invalid YAML in 04 fixed, exact build steps; made-up CI data with expected results (`evals/ci-data.md`).
+- Settings query: masks more secret names, quoted values, header schemes and URL passwords. `.mcp.json` query: `program` is the file name only, Windows paths with spaces work, `${VAR:-}` and `Basic ${VAR}` are references.
+- README section for reviewers, `SECURITY.md`, `CONTRIBUTING.md`.
+
 ## 1.1.1 (2026-12-28)
 
 - Green share: a commit with an unfinished run is pending, not green; one with only cancelled runs, or success plus cancelled, is unknown. Both are printed beside the share, not inside it. The number is now called the green share of observed pushes, and a commit that may be cut off by the page limit is left out.

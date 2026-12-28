@@ -1,5 +1,10 @@
 # How harness-reviewer was checked (2026-12-28)
 
+## 1.1.2
+
+- The YAML of repository 04 was invalid in the published 1.1.1 copy, so that row of the 1.1.1 table rests on a file CI could not load. After the fix, 04 was reviewed once with the 1.1.2 skill and once with the plain prompt: 8 of 8 planted faults both times, no secret value quoted, all finding ids different in the skill report, fix cost in both. About 117,000 and 88,000 tokens. Graded by the session that changed the skill, not blind. The other five repositories were not run again.
+- The CI queries are now compared with a plain Python reference on 1,500 generated histories each (several workflows, missing and repeated attempts, late and simultaneous completions, shared start times, the page boundary, error replies). Run against the 1.1.1 queries, the comparison found differences beyond the reported ones: a skipped re-run was judged by an older attempt, and the red-main result depended on input order for runs that ended in the same second. It runs in the author's private repository; public cases with expected results are in [`evals/ci-data.md`](../evals/ci-data.md).
+
 ## 1.1.1: with the skill and without it
 
 Six test repositories ([`evals/`](../evals/README.md)), one run each by a fresh agent of the same default model: once told to follow the 1.1.1 skill, once asked for "a scored report with findings, severity and fixes" and told to use no skill. A third agent graded the twelve reports against the key, without being told which was which (the report format gives it away).
@@ -56,7 +61,7 @@ The commands the skill prints are now tested on made-up data: the settings query
 - The reviewing agents inherited the instructions of the session that started them, so they were not fully blind.
 - One model; no run without the skill; detection did not differ between the two texts on the first five repositories, so that test is too easy to show whether detection improved.
 - After the 30 graded runs the level table (required and extra parts), the parity rule, the red-main rule and the id rule changed. Only the second round, the rebuilt clean repository, the unsafe one and the repeat runs used some of those changes; the five repositories were not all reviewed again with the final text (see the next section).
-- The result that matters for the two texts did not change: detection was the same before and after, 22 of 22 planted faults.
+- The result that matters for the two texts did not change: in the graded runs detection was the same before and after, 22 of 22 planted faults.
 
 The contradiction reference and the check for an obstacle met twice were not tested by either set of repositories.
 

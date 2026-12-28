@@ -2,9 +2,11 @@
 
 **Audit the harness around your AI coding agents.** A Claude Code skill that reads a repository's `CLAUDE.md` / `AGENTS.md`, skills, subagents, hooks, permissions, CI and cost rules, and returns a scored report: every finding has evidence (a file and line, a command, a CI run), a fix cost, and advice sized to your team. A solo developer is not told to build an enterprise setup.
 
-**This repository contains no code and nothing to run.** It is one skill written as plain Markdown, plus two small JSON manifests that only list files so the plugin can be installed. The skill tells your agent to read, count and report, and not to change the repository it reviews. That is an instruction to the agent, not something this repository can enforce, so read the commands first. They are meant to be read-only (`git log`, `grep`, `wc`, `find`, `jq`, `gh api` GET calls and a few text tools); the full list, with the flags that are banned, is written out in the skill.
+**The plugin ships no executable scripts and no runtime dependencies.** It is one skill written as plain Markdown, plus two small JSON manifests that only list files so the plugin can be installed. The Markdown includes read-only shell and `jq` commands that the reviewing agent runs; the test repositories hold made-up code as text. The skill tells your agent to read, count and report, and not to change the repository it reviews. That is an instruction to the agent, not something this repository can enforce, so read the commands first. They are meant to be read-only (`git log`, `grep`, `wc`, `find`, `jq`, `gh api` GET calls and a few text tools); the full list, with the flags that are banned, is written out in the skill.
 
 > Created by [Anatolii Zhloba](https://github.com/theuntale) ([LinkedIn](https://www.linkedin.com/in/theuntale)). Personal project, best effort, Apache-2.0. Not affiliated with any employer.
+
+Reviewing this repository rather than using it? Start at [Reviewing this repository](#reviewing-this-repository).
 
 ## Why another harness check
 
@@ -51,11 +53,11 @@ Verdict: instructions are short and the gate is real; two rules are believed enf
 | Area            | 0-3 | Evidence |
 | 1 Instructions  | 2   | 61 lines, consistent; no size check or recorded number |
 | 4 Hooks         | 1   | "never skip tests" is prose; no hook or CI step checks it |
-| 5 Gate and CI   | 2   | gate equals CI; green 58 of 60 observed pushes (window: 9 days) |
+| 5 Gate and CI   | 2   | gate equals CI; green 58 of 60 observed commits (window: 9 days) |
 | 6 Permissions   | 1   | deny rules exist, but cloud threads in a project do not load them |
 ...
 ### H2 [P1, cost S] "Tests may not be skipped" is prose only
-Id: no-check/CLAUDE.md:Testing
+Id: no-check/CLAUDE.md:Testing:never-skip-or-delete-a
 Evidence: CLAUDE.md:31; no match in .github/workflows or .claude/settings.json;
           4 commits added skip markers in the last 30 days
 Fix: make the gate fail when the skipped-test count rises above a recorded baseline
@@ -81,12 +83,61 @@ Instructions, skills, subagents, hooks and enforcement, gate and CI, permissions
 | [`references/repeat.md`](plugins/harness-inspector/skills/harness-reviewer/references/repeat.md) | comparing with an earlier report: ids, statuses, accepted risks |
 | [`docs/evaluation.md`](docs/evaluation.md) | how the skill was checked: planted faults, results, limits |
 | [`docs/example-report.md`](docs/example-report.md) | one complete report |
-| [`evals/`](evals/README.md) | test repositories with planted faults and the answer key, plain text |
+| [`evals/`](evals/README.md) | test repositories with planted faults, the answer key and made-up CI data with expected results, plain text |
+| [`SECURITY.md`](SECURITY.md), [`CONTRIBUTING.md`](CONTRIBUTING.md) | reporting a problem, proposing a change |
 | [`CHANGELOG.md`](CHANGELOG.md) | changes by version |
 
 Terms: *harness* is everything around the model that steers an agent (instructions, hooks, permissions, CI); *gate* is the one local command that must pass before a push; *main* is the repository's default branch; *green/red* means CI passes/fails. Fuller glossary: `references/checks.md`.
 
 Related: [trunkline-harness](https://github.com/theuntale/trunkline-harness), a written description of a whole harness for working with coding agents. This skill reviews one. Its [conformance table](https://github.com/theuntale/trunkline-harness/blob/main/docs/12-conformance.md) lists, scenario by scenario, what a working harness must do and how to test it, which this read-only review does not do.
+
+## Reviewing this repository
+
+### What it is
+One Claude Code skill. An agent that follows it reads the setup around coding agents in a repository and writes a report. For people who run coding agents and want to know which of their rules are enforced. Not for reviewing a code diff, a security audit of application code, or tuning one skill.
+
+### How it works
+1. The user asks for a harness review; the agent loads [`SKILL.md`](plugins/harness-inspector/skills/harness-reviewer/SKILL.md) and picks a tier (solo, small team, org).
+2. It runs the read-only commands of [`checks.md`](plugins/harness-inspector/skills/harness-reviewer/references/checks.md): files, settings, history, CI runs.
+3. It scores ten areas 0-3, or `not checked` / `not applicable` with the reason.
+4. For each gap it first looks for what already covers it, then reports severity, evidence and fix cost.
+5. It prints the report ([shape](plugins/harness-inspector/skills/harness-reviewer/references/report.md)) and changes nothing.
+
+### Reading order
+`SKILL.md` → `references/checks.md` → `report.md` → `repeat.md` and `contradictions.md` → [`evals/`](evals/README.md) → [`docs/evaluation.md`](docs/evaluation.md) → [`CHANGELOG.md`](CHANGELOG.md).
+
+### Claims and how to check them
+| Claim | File | Way to check |
+|---|---|---|
+| Commands only read | `checks.md`, "Read-only commands" | compare each command in the block with the list |
+| CI numbers are right on the listed cases; an API error is never 0 | [`evals/ci-data.md`](evals/ci-data.md) | feed a case to the quoted `jq` program |
+| Secret values are not printed | the two `jq` queries for settings and `.mcp.json` | run them on a file with a dummy value |
+| Planted faults are found | [`evals/`](evals/README.md), [`docs/evaluation.md`](docs/evaluation.md) | build a test repository, run a review, compare with the key |
+| What a report looks like | [`docs/example-report.md`](docs/example-report.md) | one unedited run of 1.1.1 |
+
+### Deliberate choices
+- No scripts and no CI here: nothing in the repository executes on install or on push. The cost: you cannot run our tests here.
+- The queries are tested in the author's private repository (generated histories against a plain Python reference, fixed seed). Only the made-up cases above are public.
+- No single 0-100 score: a sum would hide the one area that is open.
+
+### Known limits
+- On the six test repositories the skill found no more planted faults than a plain prompt (22 of 22 both, version 1.1.1; for 1.1.2 only repository 04 was rerun). One model, one run each, repositories written by the skill's author.
+- CI numbers cover the latest 100 runs of the default branch; one page only.
+- "Read-only" is an instruction to the agent, not something this repository can enforce.
+- An unrecognised launcher or flag gives `pinned: null`, not a verdict.
+
+### What reviewers look for
+| Question | Where, or why it is not here |
+|---|---|
+| Architecture | "How it works" above; no runtime component |
+| Install and requirements | [Install](#install); `git`, `jq` 1.6 or later, a POSIX shell; `gh` signed in only for CI numbers |
+| Compatibility | Claude Code, last checked 2.1.358 (2026-12-28); other agents that read `SKILL.md` folders are not tested |
+| Reads, never reads, security | `checks.md`, "Read-only commands": never `.env`, key files or settings whole; [SECURITY.md](SECURITY.md) |
+| Testing and evaluation | [`docs/evaluation.md`](docs/evaluation.md) |
+| No access or partial data | `not checked` with the reason; CI queries stop on an error reply; unread re-runs are "not confirmed" |
+| Cost per run | about 110,000 to 120,000 tokens on the small test repositories; not measured on large ones |
+| Versions, licence, contributing | [CHANGELOG.md](CHANGELOG.md), [LICENSE](LICENSE), [CONTRIBUTING.md](CONTRIBUTING.md) |
+| Difference from a plain prompt | a fixed set of areas and scale, a fix cost, ids to compare runs; not better detection so far |
 
 ## Licence
 

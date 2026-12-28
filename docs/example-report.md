@@ -1,6 +1,6 @@
 # A complete report
 
-The unedited report of one run of the skill on [`evals/02-fail-open-hooks.md`](../evals/02-fail-open-hooks.md); only a local path was removed and the headings moved one level down. The test repository then had a defect of our own (tests could not import the code), which the review found as H4. It is fixed in the published copy.
+The unedited report of one run of the skill on [`evals/02-fail-open-hooks.md`](../evals/02-fail-open-hooks.md); only a local path was removed and the headings moved one level down. It was made with 1.1.1: it says `git remote -v` and "observed pushes" and its ids carry no rule words, while 1.1.2 allows only `git remote` without flags and says "observed commits". The test repository then had a defect of our own (tests could not import the code), which the review found as H4. It is fixed in the published copy.
 
 ## Harness review: example-app @ 2b5835a, 2026-12-28
 Tier: solo. Agents run: local terminal (CLAUDE.md:2), plus CI on push.
