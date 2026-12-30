@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- README title and headings say what the skill does: audit an AI coding agent setup.
+
 ## 1.2.0 (2026-12-28)
 
 - Evidence levels: `declared`, `configured`, `ran`, `held`. They cap the area score as before (a text alone is at most 1, a 3 needs a number over time) and decide the wording. "Absent" only when every place that could hold the control was read.

@@ -1,6 +1,6 @@
 ---
 name: harness-reviewer
-description: "Read-only review of the harness around AI coding agents in any repository: instructions, skills, subagents, hooks, permissions, gates and CI, evals, usage metrics, cost, recovery. Returns a scored report with file:line evidence, fix cost and a short fix list sized to the team. Use when asked to audit, score or sanity-check an agent setup. Not for reviewing a code diff, a security audit of the code, or tuning one skill."
+description: "Read-only audit of an AI coding agent setup (the harness) in any repository: CLAUDE.md and AGENTS.md instructions, skills, subagents, hooks, permissions, gates and CI, evals, usage metrics, cost, recovery. Returns a scored report with file:line evidence, fix cost and a short fix list sized to the team. Use when asked to audit, review, score or sanity-check an agent harness or setup. Not for reviewing a code diff, a security audit of the code, or tuning one skill."
 license: Apache-2.0
 metadata:
   copyright: "Copyright 2026 TheUntale, https://github.com/theuntale/trunkline-harness-inspector"

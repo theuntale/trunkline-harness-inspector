@@ -1,4 +1,4 @@
-# trunkline-harness-inspector
+# Harness Inspector: audit your AI coding agent setup
 
 **Audit the harness around your AI coding agents.** A Claude Code skill that reads a repository's `CLAUDE.md` / `AGENTS.md`, skills, subagents, hooks, permissions, CI and cost rules, and returns a scored report: every finding has evidence (a file and line, a command, a CI run), a fix cost, and advice sized to your team. A solo developer is not told to build an enterprise setup.
 
@@ -10,7 +10,7 @@ It keeps three things apart: what is only declared, what is configured where age
 
 Reviewing this repository rather than using it? Start at [Reviewing this repository](#reviewing-this-repository).
 
-## Why another harness check
+## Why another agent harness audit
 
 Tools that score a harness by checking that files exist are quick and useful, but they cannot tell a working harness from one that only looks complete. This skill adds what happened in the repo:
 
